@@ -1,0 +1,42 @@
+
+name: CI CD Pipelines
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  compile:  #compile the source code
+    runs-on: ubuntu-latest # This indicate shared machine or Github Actions runner where the code is going to be run 
+
+    steps:
+    - uses: actions/checkout@v4 # This is 1st action that indicate its going to checkout or make a local copy of the code on Github actions runner/machine 
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: maven
+    - name: Build with Maven
+      run: mvn -B package --file pom.xml
+
+  security-check:  #compile the source code
+    runs-on: ubuntu-latest 
+    steps:
+    - uses: actions/checkout@v4 
+    - name: Trivy Installation
+      run: |
+        sudo apt-get install wget gnupg
+        wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+        echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
+        sudo apt-get update -y
+        sudo apt-get install trivy -y
+    - name: Trivy FS scan
+      run: trivy fs --format table -o fs-report.json
+
+    - name: Gitleaks Installation # This check if any expose of PII data like password, api token etc..
+      run: sudo apt install gitleaks -y
+
+    - name: Gitleaks Code Scan
+      run: gitleaks detect source . -r gitleaks-report.json -f json
+      
