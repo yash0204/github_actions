@@ -22,6 +22,7 @@ jobs:
 
   security-check:  #compile the source code
     runs-on: ubuntu-latest 
+    
     steps:
     - uses: actions/checkout@v4 
     - name: Trivy Installation
@@ -32,7 +33,7 @@ jobs:
         sudo apt-get update -y
         sudo apt-get install trivy -y
     - name: Trivy FS scan
-      run: trivy fs --format table -o fs-report.json
+      run: trivy fs --format table -o fs-report.json .
 
     - name: Gitleaks Installation # This check if any expose of PII data like password, api token etc..
       run: sudo apt install gitleaks -y
