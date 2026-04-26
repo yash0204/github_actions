@@ -1,2 +1,2 @@
-# github_actions
+# github_actions_project
 github actions project
