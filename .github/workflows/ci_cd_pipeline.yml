@@ -22,6 +22,7 @@ jobs:
 
   security-check:  #compile the source code
     runs-on: ubuntu-latest 
+    needs: compile  # This means here security-check wll only trigger after compile job success
     
     steps:
     - uses: actions/checkout@v4 
